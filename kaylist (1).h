@@ -1,0 +1,81 @@
+#ifndef KAYLIST_H
+#define KAYLIST_H
+
+#include <iostream>
+#include <string>
+using namespace std;
+
+// Data yang disimpan di tiap element (tipe bentukan). Playlist dan Lagu masing-masing punya 4 atribut
+struct Playlist {
+    string idPlaylist;
+    string namaPlaylist;
+    string mood;
+    int jumlahLagu;
+};
+
+struct Lagu {
+    string idLagu;
+    string judul;
+    string penyanyi;
+    int durasi; // dalam detik
+};
+
+struct InfoRelasi {
+    int urutan;          // urutan lagu di dalam playlist
+    string tglDitambah;  // tanggal lagu ditambahkan ke playlist
+};
+
+// Element untuk masing-masing list. 'next' menunjuk ke element berikutnya (single linked list)
+typedef struct elmPlaylist *adrPlaylist;
+typedef struct elmLagu *adrLagu;
+typedef struct elmRelasi *adrRelasi;
+
+struct elmPlaylist {
+    Playlist info;
+    adrPlaylist next;
+};
+
+struct elmLagu {
+    Lagu info;
+    adrLagu next;
+};
+
+// Tipe B: elemen relasi menunjuk ke parent DAN child
+struct elmRelasi {
+    InfoRelasi info;
+    adrPlaylist parent;
+    adrLagu child;
+    adrRelasi next;
+};
+
+struct ListPlaylist { adrPlaylist first; };
+struct ListLagu     { adrLagu first; };
+struct ListRelasi   { adrRelasi first; };
+
+// Membuat list kosong (first diisi NULL)
+void createListPlaylist(ListPlaylist &L);
+void createListLagu(ListLagu &L);
+void createListRelasi(ListRelasi &L);
+
+// Membuat element baru di memori dengan isi data yang diberikan, next-nya NULL
+adrPlaylist alokasiPlaylist(Playlist x);
+adrLagu alokasiLagu(Lagu x);
+adrRelasi alokasiRelasi(adrPlaylist P, adrLagu C, InfoRelasi x);
+
+// Insert: memasukkan data baru ke list playlist, list lagu, atau list relasi
+void insertLastPlaylist(ListPlaylist &L, adrPlaylist P);
+void insertLastLagu(ListLagu &L, adrLagu C);
+bool insertRelasi(ListRelasi &LR, ListPlaylist &LP, ListLagu &LL,
+                  string idPlaylist, string idLagu, string tgl);
+
+// Find: mencari playlist/lagu berdasarkan ID, dan mengecek apakah playlist & lagu berelasi.
+// Hasilnya alamat element, atau NULL jika tidak ditemukan
+adrPlaylist findPlaylist(ListPlaylist L, string idPlaylist);
+adrLagu findLagu(ListLagu L, string idLagu);
+adrRelasi findRelasi(ListRelasi LR, adrPlaylist P, adrLagu C);
+
+// Show all: menampilkan seluruh isi list playlist dan list lagu
+void showAllPlaylist(ListPlaylist L);
+void showAllLagu(ListLagu L);
+
+#endif
