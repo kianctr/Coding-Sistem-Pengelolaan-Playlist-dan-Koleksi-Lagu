@@ -22,7 +22,9 @@ int main() {
 
     int pilih = -1;
     while (pilih != 0) {
-        cout << "\n──────── KAYLIST (Playlist & Lagu) ────────" << endl;
+        cout << "KAYLIST (Playlist & Lagu)" << endl;
+        cout << "_________________________" << endl;
+        cout << " " << endl;
         cout << "1. Insert playlist" << endl;
         cout << "2. Insert lagu" << endl;
         cout << "3. Insert relasi (tambah lagu ke playlist)" << endl;
@@ -32,6 +34,7 @@ int main() {
         cout << "7. Show all playlist" << endl;
         cout << "8. Show all lagu" << endl;
         cout << "0. Keluar" << endl;
+        cout << " " << endl;
         pilih = bacaAngka("Pilih");
 
         if (pilih == 1) {
