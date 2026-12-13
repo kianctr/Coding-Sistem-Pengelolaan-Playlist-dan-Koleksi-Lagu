@@ -74,6 +74,90 @@ bool insertRelasi(ListRelasi &LR, ListPlaylist &LP, ListLagu &LL,
     return true;
 }
 
+// (d) Delete playlist: semua relasi yang menunjuk ke playlist ini dihapus dulu,
+//     baru playlist-nya dilepas dari List Playlist. Data lagu tidak ikut terhapus.
+bool deletePlaylist(ListPlaylist &LP, ListRelasi &LR, string idPlaylist) {
+    adrPlaylist P = findPlaylist(LP, idPlaylist);
+    if (P == NULL) return false;
+
+    // hapus semua relasi milik playlist P dari List Relasi
+    adrRelasi R = LR.first;
+    adrRelasi prevR = NULL;
+    while (R != NULL) {
+        adrRelasi nextR = R->next;
+        if (R->parent == P) {
+            if (prevR == NULL) LR.first = nextR;
+            else prevR->next = nextR;
+            delete R;
+        } else {
+            prevR = R;
+        }
+        R = nextR;
+    }
+
+    // lepas playlist P dari List Playlist
+    adrPlaylist Q = LP.first;
+    adrPlaylist prevP = NULL;
+    while (Q != P) {
+        prevP = Q;
+        Q = Q->next;
+    }
+    if (prevP == NULL) LP.first = P->next;
+    else prevP->next = P->next;
+    delete P;
+    return true;
+}
+
+// (e) Delete lagu: setiap relasi yang menunjuk ke lagu ini dihapus lewat deleteRelasi,
+//     sehingga jumlahLagu tiap playlist terkait ikut berkurang. Lalu lagunya dilepas dari List Lagu.
+bool deleteLagu(ListLagu &LL, ListRelasi &LR, string idLagu) {
+    adrLagu C = findLagu(LL, idLagu);
+    if (C == NULL) return false;
+
+    adrRelasi R = LR.first;
+    while (R != NULL) {
+        adrRelasi nextR = R->next; // disimpan dulu karena R bisa terhapus
+        if (R->child == C) deleteRelasi(LR, R->parent, C);
+        R = nextR;
+    }
+
+    // lepas lagu C dari List Lagu
+    adrLagu Q = LL.first;
+    adrLagu prevC = NULL;
+    while (Q != C) {
+        prevC = Q;
+        Q = Q->next;
+    }
+    if (prevC == NULL) LL.first = C->next;
+    else prevC->next = C->next;
+    delete C;
+    return true;
+}
+
+// (f) Delete relasi antara playlist P dan lagu C.
+//     jumlahLagu P berkurang 1, dan urutan lagu setelahnya di playlist P digeser maju
+//     supaya urutan tetap 1, 2, 3, ... tanpa lompatan.
+bool deleteRelasi(ListRelasi &LR, adrPlaylist P, adrLagu C) {
+    adrRelasi R = LR.first;
+    adrRelasi prevR = NULL;
+    while (R != NULL && !(R->parent == P && R->child == C)) {
+        prevR = R;
+        R = R->next;
+    }
+    if (R == NULL) return false;
+
+    int urutanDihapus = R->info.urutan;
+    if (prevR == NULL) LR.first = R->next;
+    else prevR->next = R->next;
+    delete R;
+
+    P->info.jumlahLagu--;
+    for (adrRelasi Q = LR.first; Q != NULL; Q = Q->next) {
+        if (Q->parent == P && Q->info.urutan > urutanDihapus) Q->info.urutan--;
+    }
+    return true;
+}
+
 // (g) Find playlist berdasarkan ID
 adrPlaylist findPlaylist(ListPlaylist L, string idPlaylist) {
     adrPlaylist P = L.first;
@@ -130,4 +214,58 @@ void showAllLagu(ListLagu L) {
              << C->info.judul << " - " << C->info.penyanyi
              << " | durasi: " << C->info.durasi << " detik" << endl;
     }
+}
+
+// (l) Show lagu dari playlist P: telusuri List Relasi, tampilkan child dari relasi yang parent-nya P
+void showLaguDariPlaylist(ListRelasi LR, adrPlaylist P) {
+    int no = 1;
+    for (adrRelasi R = LR.first; R != NULL; R = R->next) {
+        if (R->parent == P) {
+            cout << no++ << ". [" << R->child->info.idLagu << "] "
+                 << R->child->info.judul << " - " << R->child->info.penyanyi
+                 << " | durasi: " << R->child->info.durasi << " detik"
+                 << " | urutan: " << R->info.urutan << endl;
+        }
+    }
+    if (no == 1) cout << "Playlist ini belum berisi lagu." << endl;
+}
+
+// (m) Show playlist dari lagu C: telusuri List Relasi, tampilkan parent dari relasi yang child-nya C
+void showPlaylistDariLagu(ListRelasi LR, adrLagu C) {
+    int no = 1;
+    for (adrRelasi R = LR.first; R != NULL; R = R->next) {
+        if (R->child == C) {
+            cout << no++ << ". [" << R->parent->info.idPlaylist << "] "
+                 << R->parent->info.namaPlaylist << " | mood: " << R->parent->info.mood
+                 << " | urutan di playlist: " << R->info.urutan << endl;
+        }
+    }
+    if (no == 1) cout << "Lagu ini belum masuk ke playlist mana pun." << endl;
+}
+
+// (p) Count jumlah lagu pada playlist P: hitung relasi yang parent-nya P
+int countLaguPlaylist(ListRelasi LR, adrPlaylist P) {
+    int jumlah = 0;
+    for (adrRelasi R = LR.first; R != NULL; R = R->next) {
+        if (R->parent == P) jumlah++;
+    }
+    return jumlah;
+}
+
+// (q) Count jumlah playlist yang memuat lagu C: hitung relasi yang child-nya C
+int countPlaylistDariLagu(ListRelasi LR, adrLagu C) {
+    int jumlah = 0;
+    for (adrRelasi R = LR.first; R != NULL; R = R->next) {
+        if (R->child == C) jumlah++;
+    }
+    return jumlah;
+}
+
+// (s) Count playlist yang tidak memiliki lagu: playlist yang tidak ditunjuk relasi mana pun
+int countPlaylistTanpaLagu(ListPlaylist LP, ListRelasi LR) {
+    int jumlah = 0;
+    for (adrPlaylist P = LP.first; P != NULL; P = P->next) {
+        if (countLaguPlaylist(LR, P) == 0) jumlah++;
+    }
+    return jumlah;
 }
