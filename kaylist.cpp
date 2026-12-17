@@ -4,6 +4,30 @@ void createListPlaylist(ListPlaylist &L) { L.first = NULL; }
 void createListLagu(ListLagu &L)         { L.first = NULL; }
 void createListRelasi(ListRelasi &L)     { L.first = NULL; }
 
+// Fungsi bantu: kurangi 1 urutan semua relasi milik playlist P yang urutannya lebih besar
+// dari urutanDihapus, supaya urutan tetap 1, 2, 3, ... tanpa lompatan
+static void geserUrutan(ListRelasi LR, adrPlaylist P, int urutanDihapus) {
+    for (adrRelasi Q = LR.first; Q != NULL; Q = Q->next) {
+        if (Q->parent == P && Q->info.urutan > urutanDihapus) Q->info.urutan--;
+    }
+}
+
+// Fungsi bantu: pindahkan element relasi R ke akhir List Relasi
+static void pindahKeAkhir(ListRelasi &LR, adrRelasi R) {
+    if (R->next == NULL) return; // sudah di akhir
+    if (LR.first == R) {
+        LR.first = R->next;
+    } else {
+        adrRelasi Q = LR.first;
+        while (Q->next != R) Q = Q->next;
+        Q->next = R->next;
+    }
+    adrRelasi last = LR.first;
+    while (last->next != NULL) last = last->next;
+    last->next = R;
+    R->next = NULL;
+}
+
 adrPlaylist alokasiPlaylist(Playlist x) {
     adrPlaylist P = new elmPlaylist;
     P->info = x;
@@ -152,9 +176,7 @@ bool deleteRelasi(ListRelasi &LR, adrPlaylist P, adrLagu C) {
     delete R;
 
     P->info.jumlahLagu--;
-    for (adrRelasi Q = LR.first; Q != NULL; Q = Q->next) {
-        if (Q->parent == P && Q->info.urutan > urutanDihapus) Q->info.urutan--;
-    }
+    geserUrutan(LR, P, urutanDihapus);
     return true;
 }
 
@@ -268,4 +290,92 @@ int countPlaylistTanpaLagu(ListPlaylist LP, ListRelasi LR) {
         if (countLaguPlaylist(LR, P) == 0) jumlah++;
     }
     return jumlah;
+}
+
+// (n) Show setiap playlist beserta lagu yang berelasi, lengkap dengan info relasi
+void showPlaylistBesertaLagu(ListPlaylist LP, ListRelasi LR) {
+    if (LP.first == NULL) {
+        cout << "List playlist kosong." << endl;
+        return;
+    }
+    for (adrPlaylist P = LP.first; P != NULL; P = P->next) {
+        cout << "[" << P->info.idPlaylist << "] " << P->info.namaPlaylist
+             << " | mood: " << P->info.mood
+             << " | jumlah lagu: " << P->info.jumlahLagu << endl;
+        int no = 0;
+        for (adrRelasi R = LR.first; R != NULL; R = R->next) {
+            if (R->parent == P) {
+                no++;
+                cout << "    - [" << R->child->info.idLagu << "] "
+                     << R->child->info.judul << " - " << R->child->info.penyanyi
+                     << " | " << R->child->info.durasi << " detik"
+                     << " | urutan: " << R->info.urutan
+                     << " | ditambahkan: " << R->info.tglDitambah << endl;
+            }
+        }
+        if (no == 0) cout << "    (belum ada lagu)" << endl;
+    }
+}
+
+// (o) Show setiap lagu beserta playlist yang berelasi, lengkap dengan info relasi
+void showLaguBesertaPlaylist(ListLagu LL, ListRelasi LR) {
+    if (LL.first == NULL) {
+        cout << "List lagu kosong." << endl;
+        return;
+    }
+    for (adrLagu C = LL.first; C != NULL; C = C->next) {
+        cout << "[" << C->info.idLagu << "] " << C->info.judul << " - "
+             << C->info.penyanyi << " | durasi: " << C->info.durasi << " detik" << endl;
+        int no = 0;
+        for (adrRelasi R = LR.first; R != NULL; R = R->next) {
+            if (R->child == C) {
+                no++;
+                cout << "    - [" << R->parent->info.idPlaylist << "] "
+                     << R->parent->info.namaPlaylist
+                     << " | mood: " << R->parent->info.mood
+                     << " | urutan: " << R->info.urutan
+                     << " | ditambahkan: " << R->info.tglDitambah << endl;
+            }
+        }
+        if (no == 0) cout << "    (belum masuk playlist mana pun)" << endl;
+    }
+}
+
+// (r) Count lagu yang tidak memiliki playlist: lagu yang tidak ditunjuk relasi mana pun
+int countLaguTanpaPlaylist(ListLagu LL, ListRelasi LR) {
+    int jumlah = 0;
+    for (adrLagu C = LL.first; C != NULL; C = C->next) {
+        if (countPlaylistDariLagu(LR, C) == 0) jumlah++;
+    }
+    return jumlah;
+}
+
+// (t, bagian 1) Ganti lagu (child) pada relasi playlist P.
+//     Hanya pointer child yang diubah. Urutan dan tanggal tetap, lagu baru menempati "slot" yang sama.
+int editChildRelasi(ListRelasi &LR, adrPlaylist P, adrLagu laguLama, adrLagu laguBaru) {
+    adrRelasi R = findRelasi(LR, P, laguLama);
+    if (R == NULL) return 1;
+    if (laguBaru == laguLama || findRelasi(LR, P, laguBaru) != NULL) return 2;
+    R->child = laguBaru;
+    return 0;
+}
+
+// (t, bagian 2) Ganti playlist (parent) pada relasi lagu C.
+//     jumlahLagu playlist lama berkurang dan urutan setelahnya digeser, jumlahLagu playlist baru
+//     bertambah, urutan lagu di playlist baru = jumlahLagu barunya, lalu relasi dipindah ke akhir
+//     List Relasi supaya urutan penelusuran sama dengan urutan lagu di playlist baru.
+int editParentRelasi(ListRelasi &LR, adrLagu C, adrPlaylist playlistLama, adrPlaylist playlistBaru) {
+    adrRelasi R = findRelasi(LR, playlistLama, C);
+    if (R == NULL) return 1;
+    if (playlistBaru == playlistLama || findRelasi(LR, playlistBaru, C) != NULL) return 2;
+
+    int urutanLama = R->info.urutan;
+    playlistLama->info.jumlahLagu--;
+    geserUrutan(LR, playlistLama, urutanLama);
+
+    R->parent = playlistBaru;
+    playlistBaru->info.jumlahLagu++;
+    R->info.urutan = playlistBaru->info.jumlahLagu;
+    pindahKeAkhir(LR, R);
+    return 0;
 }
