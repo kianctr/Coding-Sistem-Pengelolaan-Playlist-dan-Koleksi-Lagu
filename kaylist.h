@@ -94,4 +94,18 @@ int countLaguPlaylist(ListRelasi LR, adrPlaylist P);
 int countPlaylistDariLagu(ListRelasi LR, adrLagu C);
 int countPlaylistTanpaLagu(ListPlaylist LP, ListRelasi LR);
 
+// Show lengkap (Progress 3): setiap playlist beserta lagunya, dan setiap lagu beserta playlistnya,
+// lengkap dengan info relasi (urutan dan tanggal ditambahkan)
+void showPlaylistBesertaLagu(ListPlaylist LP, ListRelasi LR);
+void showLaguBesertaPlaylist(ListLagu LL, ListRelasi LR);
+
+// Count: jumlah lagu yang belum masuk ke playlist mana pun
+int countLaguTanpaPlaylist(ListLagu LL, ListRelasi LR);
+
+// Edit relasi (Progress 3). Hasil: 0 = berhasil,
+// 1 = relasi yang mau diubah tidak ada,
+// 2 = penggantinya sama dengan yang lama, atau relasi baru itu sudah ada
+int editChildRelasi(ListRelasi &LR, adrPlaylist P, adrLagu laguLama, adrLagu laguBaru);
+int editParentRelasi(ListRelasi &LR, adrLagu C, adrPlaylist playlistLama, adrPlaylist playlistBaru);
+
 #endif
