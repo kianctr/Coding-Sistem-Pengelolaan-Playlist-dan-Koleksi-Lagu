@@ -41,6 +41,11 @@ int main() {
         cout << "14. Count jumlah lagu pada playlist" << endl;
         cout << "15. Count jumlah playlist yang memuat lagu" << endl;
         cout << "16. Count playlist yang tidak memiliki lagu" << endl;
+        cout << "17. Show setiap playlist beserta lagunya" << endl;
+        cout << "18. Show setiap lagu beserta playlistnya" << endl;
+        cout << "19. Count lagu yang tidak memiliki playlist" << endl;
+        cout << "20. Edit relasi: ganti lagu pada playlist" << endl;
+        cout << "21. Edit relasi: ganti playlist pada lagu" << endl;
         cout << "0. Keluar" << endl;
         cout << " " << endl;
         pilih = bacaAngka("Pilih");
@@ -162,6 +167,53 @@ int main() {
         } else if (pilih == 16) {
             cout << "Jumlah playlist yang tidak memiliki lagu: "
                  << countPlaylistTanpaLagu(LP, LR) << endl;
+        } else if (pilih == 17) {
+            showPlaylistBesertaLagu(LP, LR);
+        } else if (pilih == 18) {
+            showLaguBesertaPlaylist(LL, LR);
+        } else if (pilih == 19) {
+            cout << "Jumlah lagu yang tidak memiliki playlist: "
+                 << countLaguTanpaPlaylist(LL, LR) << endl;
+        } else if (pilih == 20) {
+            adrPlaylist P = findPlaylist(LP, bacaTeks("ID playlist"));
+            adrLagu laguLama = findLagu(LL, bacaTeks("ID lagu lama"));
+            adrLagu laguBaru = findLagu(LL, bacaTeks("ID lagu pengganti"));
+            if (P == NULL)
+                cout << "Playlist tidak ditemukan." << endl;
+            else if (laguLama == NULL)
+                cout << "Lagu lama tidak ditemukan." << endl;
+            else if (laguBaru == NULL)
+                cout << "Lagu pengganti tidak ditemukan." << endl;
+            else {
+                int hasil = editChildRelasi(LR, P, laguLama, laguBaru);
+                if (hasil == 0)
+                    cout << "Relasi berhasil diubah: " << laguLama->info.judul << " diganti "
+                         << laguBaru->info.judul << " di playlist " << P->info.namaPlaylist << "." << endl;
+                else if (hasil == 1)
+                    cout << "Gagal: lagu lama tidak ada di playlist tersebut." << endl;
+                else
+                    cout << "Gagal: lagu pengganti sama dengan lagu lama atau sudah ada di playlist tersebut." << endl;
+            }
+        } else if (pilih == 21) {
+            adrLagu C = findLagu(LL, bacaTeks("ID lagu"));
+            adrPlaylist pLama = findPlaylist(LP, bacaTeks("ID playlist lama"));
+            adrPlaylist pBaru = findPlaylist(LP, bacaTeks("ID playlist pengganti"));
+            if (C == NULL)
+                cout << "Lagu tidak ditemukan." << endl;
+            else if (pLama == NULL)
+                cout << "Playlist lama tidak ditemukan." << endl;
+            else if (pBaru == NULL)
+                cout << "Playlist pengganti tidak ditemukan." << endl;
+            else {
+                int hasil = editParentRelasi(LR, C, pLama, pBaru);
+                if (hasil == 0)
+                    cout << "Relasi berhasil diubah: lagu " << C->info.judul << " dipindah dari playlist "
+                         << pLama->info.namaPlaylist << " ke playlist " << pBaru->info.namaPlaylist << "." << endl;
+                else if (hasil == 1)
+                    cout << "Gagal: lagu tersebut tidak ada di playlist lama." << endl;
+                else
+                    cout << "Gagal: playlist pengganti sama dengan playlist lama atau sudah memuat lagu tersebut." << endl;
+            }
         } else if (pilih != 0) {
             cout << "Menu tidak valid." << endl;
         }
