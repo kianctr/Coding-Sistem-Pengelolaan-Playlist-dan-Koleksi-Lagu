@@ -79,23 +79,25 @@ bool insertRelasi(ListRelasi &LR, ListPlaylist &LP, ListLagu &LL,
                   string idPlaylist, string idLagu, string tgl) {
     adrPlaylist P = findPlaylist(LP, idPlaylist);
     adrLagu C = findLagu(LL, idLagu);
-    if (P == NULL || C == NULL) return false;
-    if (findRelasi(LR, P, C) != NULL) return false;
+    if (P != NULL && C != NULL) {              // P dan C ada?
+        if (findRelasi(LR, P, C) == NULL) {    // relasi baru?
+            P->info.jumlahLagu++;
+            InfoRelasi x;
+            x.urutan = P->info.jumlahLagu;
+            x.tglDitambah = tgl;
+            adrRelasi R = alokasiRelasi(P, C, x);
 
-    P->info.jumlahLagu++;
-    InfoRelasi x;
-    x.urutan = P->info.jumlahLagu;
-    x.tglDitambah = tgl;
-    adrRelasi R = alokasiRelasi(P, C, x);
-
-    if (LR.first == NULL) {
-        LR.first = R;
-    } else {
-        adrRelasi Q = LR.first;
-        while (Q->next != NULL) Q = Q->next;
-        Q->next = R;
+            if (LR.first == NULL) {            // LR kosong?
+                LR.first = R;
+            } else {
+                adrRelasi Q = LR.first;
+                while (Q->next != NULL) Q = Q->next;
+                Q->next = R;
+            }
+            return true;
+        }
     }
-    return true;
+    return false;
 }
 
 // (d) Delete playlist: semua relasi yang menunjuk ke playlist ini dihapus dulu,
@@ -164,20 +166,24 @@ bool deleteLagu(ListLagu &LL, ListRelasi &LR, string idLagu) {
 bool deleteRelasi(ListRelasi &LR, adrPlaylist P, adrLagu C) {
     adrRelasi R = LR.first;
     adrRelasi prevR = NULL;
-    while (R != NULL && !(R->parent == P && R->child == C)) {
+    while (R != NULL) {                              // R ada?
+        if (R->parent == P && R->child == C) {       // R relasi (P, C)?
+            int urutanDihapus = R->info.urutan;
+            if (R == LR.first) {                     // R di awal list?
+                LR.first = R->next;
+            } else {
+                prevR->next = R->next;
+            }
+            delete R;
+
+            P->info.jumlahLagu--;
+            geserUrutan(LR, P, urutanDihapus);
+            return true;
+        }
         prevR = R;
         R = R->next;
     }
-    if (R == NULL) return false;
-
-    int urutanDihapus = R->info.urutan;
-    if (prevR == NULL) LR.first = R->next;
-    else prevR->next = R->next;
-    delete R;
-
-    P->info.jumlahLagu--;
-    geserUrutan(LR, P, urutanDihapus);
-    return true;
+    return false;
 }
 
 // (g) Find playlist berdasarkan ID
@@ -366,16 +372,19 @@ int editChildRelasi(ListRelasi &LR, adrPlaylist P, adrLagu laguLama, adrLagu lag
 //     List Relasi supaya urutan penelusuran sama dengan urutan lagu di playlist baru.
 int editParentRelasi(ListRelasi &LR, adrLagu C, adrPlaylist playlistLama, adrPlaylist playlistBaru) {
     adrRelasi R = findRelasi(LR, playlistLama, C);
-    if (R == NULL) return 1;
-    if (playlistBaru == playlistLama || findRelasi(LR, playlistBaru, C) != NULL) return 2;
+    if (R != NULL) {                                  // R ada?
+        if (playlistBaru != playlistLama && findRelasi(LR, playlistBaru, C) == NULL) { // pengganti valid?
+            int urutanLama = R->info.urutan;
+            playlistLama->info.jumlahLagu--;
+            geserUrutan(LR, playlistLama, urutanLama);
 
-    int urutanLama = R->info.urutan;
-    playlistLama->info.jumlahLagu--;
-    geserUrutan(LR, playlistLama, urutanLama);
-
-    R->parent = playlistBaru;
-    playlistBaru->info.jumlahLagu++;
-    R->info.urutan = playlistBaru->info.jumlahLagu;
-    pindahKeAkhir(LR, R);
-    return 0;
+            R->parent = playlistBaru;
+            playlistBaru->info.jumlahLagu++;
+            R->info.urutan = playlistBaru->info.jumlahLagu;
+            pindahKeAkhir(LR, R);
+            return 0;
+        }
+        return 2;
+    }
+    return 1;
 }
