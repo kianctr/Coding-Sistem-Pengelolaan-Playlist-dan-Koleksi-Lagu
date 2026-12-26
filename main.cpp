@@ -20,35 +20,35 @@ int main() {
     createListLagu(LL);
     createListRelasi(LR);
 
-    int pilih = -1;
-    while (pilih != 0) {
+    while (true) {
         cout << "KAYLIST (Playlist & Lagu)" << endl;
         cout << "_________________________" << endl;
         cout << " " << endl;
-        cout << "1. Insert playlist" << endl;
-        cout << "2. Insert lagu" << endl;
-        cout << "3. Insert relasi (tambah lagu ke playlist)" << endl;
-        cout << "4. Find playlist" << endl;
-        cout << "5. Find lagu" << endl;
-        cout << "6. Cek relasi playlist & lagu" << endl;
-        cout << "7. Show all playlist" << endl;
-        cout << "8. Show all lagu" << endl;
-        cout << "9. Delete playlist" << endl;
-        cout << "10. Delete lagu" << endl;
-        cout << "11. Delete relasi (hapus lagu dari playlist)" << endl;
-        cout << "12. Show lagu dari playlist tertentu" << endl;
-        cout << "13. Show playlist dari lagu tertentu" << endl;
-        cout << "14. Count jumlah lagu pada playlist" << endl;
-        cout << "15. Count jumlah playlist yang memuat lagu" << endl;
-        cout << "16. Count playlist yang tidak memiliki lagu" << endl;
-        cout << "17. Show setiap playlist beserta lagunya" << endl;
-        cout << "18. Show setiap lagu beserta playlistnya" << endl;
-        cout << "19. Count lagu yang tidak memiliki playlist" << endl;
-        cout << "20. Edit relasi: ganti lagu pada playlist" << endl;
-        cout << "21. Edit relasi: ganti playlist pada lagu" << endl;
+        cout << "1. Tambah playlist" << endl;
+        cout << "2. Tambah lagu" << endl;
+        cout << "3. Tambah lagu ke playlist" << endl;
+        cout << "4. Cari playlist" << endl;
+        cout << "5. Cari lagu" << endl;
+        cout << "6. Cek lagu di playlist" << endl;
+        cout << "7. Lihat semua playlist" << endl;
+        cout << "8. Lihat semua lagu" << endl;
+        cout << "9. Hapus playlist" << endl;
+        cout << "10. Hapus lagu" << endl;
+        cout << "11. Hapus lagu dari playlist" << endl;
+        cout << "12. Lihat lagu di playlist" << endl;
+        cout << "13. Lihat playlist dari lagu" << endl;
+        cout << "14. Hitung lagu di playlist" << endl;
+        cout << "15. Hitung playlist dari lagu" << endl;
+        cout << "16. Hitung playlist kosong" << endl;
+        cout << "17. Lihat playlist + lagu" << endl;
+        cout << "18. Lihat lagu + playlist" << endl;
+        cout << "19. Hitung lagu tanpa playlist" << endl;
+        cout << "20. Ganti lagu" << endl;
+        cout << "21. Pindah playlist" << endl;
         cout << "0. Keluar" << endl;
         cout << " " << endl;
-        pilih = bacaAngka("Pilih");
+        int pilih = bacaAngka("Pilih");
+        if (pilih == 0) break; // pilihan = 0? selesai
 
         if (pilih == 1) {
             Playlist x;
@@ -214,7 +214,7 @@ int main() {
                 else
                     cout << "Gagal: playlist pengganti sama dengan playlist lama atau sudah memuat lagu tersebut." << endl;
             }
-        } else if (pilih != 0) {
+        } else {
             cout << "Menu tidak valid." << endl;
         }
     }
